@@ -1,0 +1,90 @@
+﻿@model IEnumerable<FNHouseChoreShop.Models.Order>
+
+@{
+    ViewBag.Title = "History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var message = ViewBag.rs ;
+}
+
+<h2>History</h2>
+@if (!string.IsNullOrEmpty(message))
+{
+    if (message.Contains("Success"))
+    {
+        <div style="color: green; font-weight: bold;">
+            <p>@message</p>
+            <p>Order placed successfully. </p>
+        </div>
+    }
+    else if (message.Contains("Failed"))
+    {
+        <div style="color: red; font-weight: bold;">
+            <p>@message</p>
+            <p>Payment failed due to an issue with the payment process.</p>
+        </div>
+    }
+    else if (message.Contains("Wait"))
+    {
+        <div style="color: blue; font-weight: bold;">
+            <p>@message</p>
+            <p>Order is being processed. It will be updated soon.
+               The order status will be "success" when the item is received by the other person and paid via Cash on Delivery.</p>
+        </div>
+    }
+}
+
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.order_date)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.total_amount)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.PayType)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.status)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.OrderDesc)
+        </th>
+        <th>
+            Address
+        </th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.order_date)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.total_amount)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PayType)
+            </td>
+            <td class="@(
+        item.status == "Success" ? "text-bg-success" :
+        item.status == "Failed" ? "text-bg-danger" :
+        item.status == "Wait" ? "text-bg-warning" :
+        "text-bg-secondary") ">
+                @Html.DisplayFor(modelItem => item.status)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.OrderDesc)
+            </td>
+            <td>
+                @item.Address.Street, @item.Address.Ward, @item.Address.District, @item.Address.Province
+            </td>
+            <td>
+                @Html.ActionLink("Details", "CusOrderDetailList", "CusOrderDetail", new { id = item.order_id }, null)
+            </td>
+        </tr>
+    }
+
+</table>

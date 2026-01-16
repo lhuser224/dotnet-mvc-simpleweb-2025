@@ -1,0 +1,66 @@
+﻿@model FNHouseChoreShop.Models.Product
+
+@{
+    ViewBag.Title = "CusProductDetail";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<body>
+    <!-- Product section-->
+    <section class="py-5">
+        <div class="container px-4 px-lg-5 my-5">
+            <div class="row gx-4 gx-lg-5 align-items-center">
+                <div class="col-md-6"><img class="card-img-top mb-5 mb-md-0" src="@Model.image_url" alt="@Model.name" /></div>
+                <div class="col-md-6">
+                    <div class="small mb-1">@Html.DisplayFor(model => model.Category.category_name)</div>
+                    <h1 class="display-5 fw-bolder">@Model.name</h1>
+                    <div class="fs-5 mb-5">
+                        <span class="text-decoration-line-through">$@Model.price</span>
+                        <span>$@(@Model.price * (100 - @Model.sale) / 100)</span>
+                    </div>
+                    <p class="lead"> @Model.description</p>
+                    <p>@Html.DisplayNameFor(model => model.stock_quantity): @Html.DisplayFor(model => model.stock_quantity) </p>
+                    <div class="d-flex">
+                        <input type="number"
+                               name="stock_quantity"
+                               id="stock_quantity"
+                               class="form-control"
+                               min="1"
+                               max="@Model.stock_quantity"
+                               value="1" />
+                        <div class="text-center">
+                            <a class="btn btn-outline-dark mt-auto add-to-cart" href="#" data-product-id="@Model.product_id">Add to cart</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Related items section-->
+    <section class="py-5 bg-light">
+        @Html.Action("MiniCusProduct", "Products", new {id=Model.product_id})
+    </section>
+</body>
+<script>
+    $(document).ready(function() {
+        $(".add-to-cart").click(function(e) {
+            e.preventDefault();
+
+            var productId = $(this).data('product-id');
+            var quantity = $("#stock_quantity").val();
+
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Products")',
+                type: 'POST',
+                data: { productId: productId, quantity: quantity },
+                success: function (response) {
+                    $("#cart-button").html(response);
+                    alert('Đã thêm vào giỏ hàng!');
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra!');
+                }
+            });
+        });
+    });
+</script>

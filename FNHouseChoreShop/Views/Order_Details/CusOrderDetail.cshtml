@@ -1,0 +1,110 @@
+﻿
+@model IEnumerable<FNHouseChoreShop.Models.Order_Details>
+@{
+    ViewBag.Title = "CusOrderDetail";
+}
+@if (ViewBag.alert != null)
+{
+
+    <h1 style="text-align:center; color:orangered ">Oopss Cart is empty</h1>
+
+    @Html.ActionLink("Buy Something --- Click Here", "CusProduct", "Products", null, new { @class = "text-decoration-none", style = "color: blue; display: block; text-align: center;" })
+
+
+}
+else
+{
+    <h2 style="text-align:center; color:orangered ">CusOrderDetail</h2>
+    <table class="table ">
+        <tr>
+            <th>
+                Product
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.quantity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.price)
+            </th>
+            <th></th>
+        </tr>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    <img class="card-img-top " style="width: 100px; height: 100px;" src="@item.Product.image_url" alt="Item">
+                    <span class="fw-bold" style="text-align:left; color:orangered; display:block;">@Html.DisplayFor(modelItem => item.Product.name)</span>
+                </td>
+                <td>
+                    @Html.EditorFor(modelItem => item.quantity,new { htmlAttributes = new { @class = "form-control quantity-input", 
+                   Value = item.quantity, min = 1,data_product_id = item.Product.product_id } })
+                    @Html.ValidationMessageFor(modelItem => item.quantity, "", new { @class = "text-danger" })
+                </td>
+                <td>
+                    $@Html.DisplayFor(modelItem => item.price)
+                </td>
+                <td>
+                    @Html.ActionLink("Details", "CusProductDetail", "Products", new { id = item.Product.product_id }, new { @class = "btn btn-outline-dark mt-auto" })
+                    <button type="button" class="btn btn-outline-dark mt-auto" onclick="confirmDelete(@item.Product.product_id)">Delete</button>
+                </td>
+            </tr>
+        }
+        <tr>
+            <td style="color:orangered">Total Order price:</td>
+            <td></td>
+            <td>$@ViewBag.Total</td>
+        </tr>
+
+    </table>
+    <div class="form-group">
+        @Html.ActionLink("Buy", "CusOrder", "Orders", new { Total= ViewBag.Total }, new { @class = "btn btn-outline-dark mt-auto" })
+    </div>
+    <script>
+    function confirmDelete(productId) {
+        var result = confirm("Are you sure you want to delete this item from your cart?");
+        if (result) {
+            $.ajax({
+                url: '@Url.Action("DeleteCart", "Order_Details")',
+                type: 'POST',
+                data: { id: productId },
+                success: function (response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert("Có lỗi xảy ra khi xóa sản phẩm!");
+                    }
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra trong quá trình xử lý yêu cầu!");
+                }
+            });
+        }
+        }
+        $(document).on('input', '.quantity-input', function () {
+            var productId = $(this).data('product-id');
+            var quantity = $(this).val();
+            $.ajax({
+                url: '@Url.Action("UpdateCart", "Order_Details")',
+                type: 'POST',
+                data: {
+                    id: productId,
+                    quantity: quantity
+                },
+                success: function (response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                        location.reload();
+                    }
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra khi gửi yêu cầu!");
+                }
+            });
+        });
+
+    </script>
+
+}

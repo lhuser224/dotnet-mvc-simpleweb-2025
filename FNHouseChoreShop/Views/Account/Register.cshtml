@@ -1,0 +1,100 @@
+﻿@model FNHouseChoreShop.ViewModel.RegisterVM
+
+@{
+    ViewBag.Title = "Register";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .register-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #e0f7fa;
+    }
+
+    .register-form {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .text-danger {
+        color: red;
+        font-size: 14px;
+    }
+</style>
+
+
+<div class="register-container">
+    <div class="register-form">
+        <h2 style="text-align: center">Regirter</h2>
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+        {
+            <div class="col">
+                <div class="col-md-12">
+                    @Html.LabelFor(temp => temp.Username)
+                    @Html.TextBoxFor(temp => temp.Username, new { placeholder = "Username", @class = "form-control" })
+                    @Html.ValidationMessageFor(temp => temp.Username, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-12">
+                    @Html.LabelFor(temp => temp.Email)
+                    @Html.TextBoxFor(temp => temp.Email, new { placeholder = "Email", @class = "form-control" })
+                    @Html.ValidationMessageFor(temp => temp.Email, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-12">
+                    @Html.LabelFor(temp => temp.Password)
+                    @Html.PasswordFor(temp => temp.Password, new { placeholder = "Password", @class = "form-control", id = "Password" })
+                    @Html.ValidationMessageFor(temp => temp.Password, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-12">
+                    @Html.LabelFor(temp => temp.ConfirmPassword)
+                    @Html.PasswordFor(temp => temp.ConfirmPassword, new { placeholder = "ConfirmPassword", @class = "form-control", id = "ConfirmPassword" })
+                    @Html.ValidationMessageFor(temp => temp.ConfirmPassword, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-12 show-password-container">
+                    <input type="checkbox" id="showPassword" />
+                    <label for="showPassword" class="show-password-label">Show Password</label>
+                </div>
+
+                <div class="col-md-12">
+                    @Html.LabelFor(temp => temp.PhoneNumber)
+                    @Html.TextBoxFor(temp => temp.PhoneNumber, new { placeholder = "PhoneNumber", @class = "form-control" })
+                    @Html.ValidationMessageFor(temp => temp.PhoneNumber, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <br>
+            <div style="text-align: center;">
+                <button type="submit" class="btn btn-success">Register</button>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $('#showPassword').change(function () {
+            var isChecked = $(this).is(':checked');
+            var passwordField = $('#Password');  // Sửa thành 'Password'
+            var confirmPasswordField = $('#ConfirmPassword');  // Sửa thành 'ConfirmPassword'
+
+            if (isChecked) {
+                passwordField.attr('type', 'text');
+                confirmPasswordField.attr('type', 'text');
+            } else {
+                passwordField.attr('type', 'password');
+                confirmPasswordField.attr('type', 'password');
+            }
+        });
+    </script>
+}

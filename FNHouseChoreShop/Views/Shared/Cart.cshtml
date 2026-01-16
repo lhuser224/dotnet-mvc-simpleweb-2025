@@ -1,0 +1,22 @@
+﻿
+@{
+    var it = Session["Cart"] as List<FNHouseChoreShop.Models.OrderDetail>;
+}
+@using (Html.BeginForm("CusOrderDetail", "CusOrderDetail", FormMethod.Post, new { enctype = "multipart/form-data" , @class = "d-flex" } ))
+{
+        <button class="btn btn-outline-dark" type="submit" href="">
+            <i class="bi-cart-fill me-1"></i>
+            Cart
+            @{
+                if (it == null)
+                {
+                    <span class="badge bg-dark text-white ms-1 rounded-pill">0</span>
+                }
+                else
+                {
+                    <span class="badge bg-dark text-white ms-1 rounded-pill">@it.Count</span>
+                }
+
+            }
+        </button>
+}

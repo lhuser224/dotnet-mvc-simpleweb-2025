@@ -1,0 +1,159 @@
+﻿@model List<FNHouseChoreShop.Models.Product>
+
+@{
+    ViewBag.Title = "CusProduct";
+}
+
+
+<main>
+    <!-- Product Section -->
+    <section class="py-0" style="margin: 0; padding: 0;">
+
+        <div class="container-fluid px-0 mt-5" style="background-color: lightgray">
+            <form id="sortForm" action="@Url.Action("CusProduct", "Products")" method="get">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <label for="sortprice" class="form-label">Sort By Price:</label>
+                        <select id="sortprice" name="sortprice" class="form-select" style="width: auto; display: inline-block; margin-right: 20px;" onsubmit="return reloadPage()">
+                            <option value="" @(string.IsNullOrEmpty(Request["sortprice"]) ? "selected" : "")>Chưa chọn</option>
+                            <option value="lowToHigh" @(Request["sortprice"] == "lowToHigh" ? "selected" : "")>Giá thấp đến cao</option>
+                            <option value="highToLow" @(Request["sortprice"] == "highToLow" ? "selected" : "")>Giá cao đến thấp</option>
+                        </select>
+                    </div>
+                    <!-- Price Range Filter -->
+                    <div>
+                        <label for="minprice" class="form-label">Min Price:</label>
+                        <input type="number" id="minprice" name="minprice" class="form-control" style="width: 120px; display: inline-block; margin-right: 10px;" placeholder="Min Price" value="@Request.QueryString["minprice"]">
+                    </div>
+                    <div>
+                        <label for="maxprice" class="form-label">Max Price:</label>
+                        <input type="number" id="maxprice" name="maxprice" class="form-control" style="width: 120px; display: inline-block; margin-right: 20px;" placeholder="Max Price" value="@Request.QueryString["maxprice"]">
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-outline-dark ">Accept Range</button>
+                    </div>
+                    <div>
+                        <button type="submit" name="sort" value="newest" class="btn btn-outline-dark @(Request["sort"] == "newest" ? "active" : "")">Mới nhất</button>
+                        <button type="submit" name="sort" value="popular" class="btn btn-outline-dark @(Request["sort"] == "popular" ? "active" : "")">Phổ biến</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div>
+            @if (ViewBag.nofound)
+            {
+                <h4 style="text-align:center; color:orangered ">Searching Not Found for "@ViewBag.Search": See orther products</h4>
+            }
+            @if (ViewBag.ErrorMess != "")
+            {
+                <h4 style="text-align:center; color:orangered ">@ViewBag.ErrorMess </h4>
+            }
+        </div>
+        <div class="container-fluid px-0 mt-5">
+            <div class="row gx-1 gx-lg-1 row-cols-2 row-cols-md-3 row-cols-lg-5 row-cols-xl-5 justify-content-lg-start">
+                @foreach (var i in Model)
+                {
+                    <div class="col mb-lg-1">
+                        <div class="card h-100">
+                            <!-- Product image-->
+                            <img class="card-img-top h-100" src="@i.image_url" alt="@i.name">
+                            <!-- Product details-->
+                            <div class="card-body p-4">
+                                <div class="text-center">
+                                    <h5 class="fw-bolder">@i.name</h5>
+                                    @if (i.category_id != null)
+                                    {<p class="fw-bolder">Category: @i.Category.category_name</p>}
+                                    @if (i.sale > 0)
+                                    {
+                                        <span class="text-muted text-decoration-line-through">$@i.price</span>
+                                    }
+                                    <span class="text-success">$@(@i.price * (100 - @i.sale) / 100)</span>
+                                </div>
+                            </div>
+                            <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                                <div class="text-center">
+                                    @Html.ActionLink("Details", "CusProductDetail", new { id = i.product_id }, new { @class = "btn btn-outline-dark mt-auto" })
+                                    <a class="btn btn-outline-dark mt-auto add-to-cart" href="#" data-product-id="@i.product_id">Add to cart</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <ul class="pagination justify-content-center">
+            @{
+                int pagestart = 1;
+                int pageend = ViewBag.NP - ViewBag.Page > 3 ? ViewBag.Page + 3 : ViewBag.NP;
+                if (ViewBag.Page > 3)
+                {
+                    pagestart = ViewBag.Page - 3;
+                }
+                if (ViewBag.Page > 4)
+                {
+                    pagestart = ViewBag.Page - 3;
+                    <li class="page-item">
+                        <a class="page-link" href="/Products/CusProduct?page=1"> First</a>
+                    </li>
+                }
+                for (int i = pagestart; i <= pageend; i++)
+                {
+                    if (i == ViewBag.Page)
+                    {
+                        <li class="page-item active">
+                            <a class="page-link" href="/Products/CusProduct?page=@i"> @i</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="/Products/CusProduct?page=@i"> @i</a>
+                        </li>
+                    }
+                }
+                if (ViewBag.Page + 3 < ViewBag.NP)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="/Products/CusProduct?page=@ViewBag.NP"> Final</a>
+                    </li>
+                }
+            }
+        </ul>
+    </section>
+</main>
+<script>
+    function reloadPage() {
+        var sortValue = document.getElementById("sortprice").value;
+        var minprice = document.getElementById("minprice").value;
+        var maxprice = document.getElementById("maxprice").value;
+
+        var url = new URL(window.location.href);
+        url.searchParams.set('sortprice', sortValue);
+        url.searchParams.set('minprice', minprice);
+        url.searchParams.set('maxprice', maxprice);
+
+        window.location.href = url.toString();
+        return false;       
+    }
+    $(document).ready(function() {
+        $(".add-to-cart").click(function(e) {
+            e.preventDefault();
+
+            var productId = $(this).data('product-id');
+            var quantity = 1;
+
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Products")', 
+                type: 'POST',
+                data: { productId: productId, quantity: quantity },
+                success: function (response) {
+                    $("#cart-button").html(response);
+                    alert('Đã thêm vào giỏ hàng!');                    
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra!');
+                }
+            });
+        });
+    });
+</script>

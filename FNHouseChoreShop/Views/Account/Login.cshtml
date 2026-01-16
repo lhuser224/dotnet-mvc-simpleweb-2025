@@ -1,0 +1,112 @@
+﻿@model FNHouseChoreShop.ViewModel.LoginVM
+
+@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .register-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #e0f7fa;
+    }
+
+    .register-form {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .text-danger {
+        color: red;
+        font-size: 14px;
+    }
+</style>
+
+
+<div class="register-container">
+    <div class="register-form">
+        <h2 style="text-align: center">Login</h2>
+
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            <div class="col">
+                <div class="col-md-12">
+                    @Html.LabelFor(temp => temp.Username)
+                    @Html.TextBoxFor(temp => temp.Username, new { placeholder = "Username", @class = "form-control" })
+                    @*@Html.ValidationMessageFor(temp => temp.Username, "", new { @class = "text-danger" })*@
+                </div>
+
+                <div class="col-md-12">
+                    @Html.LabelFor(temp => temp.Password)
+                    @Html.PasswordFor(temp => temp.Password, new { placeholder = "Password", @class = "form-control", id = "Password" })
+                </div>
+
+                <div class="col-md-12 show-password-container">
+                    <input type="checkbox" id="showPassword" />
+                    <label for="showPassword" class="show-password-label">Show Password</label>
+                </div>
+            </div>
+
+            <div class="row w-0 mx-auto">
+                <div class="col-md-12">
+                    @Html.ValidationSummary()
+                </div>
+            </div>
+
+            <br>
+            <div style="text-align: center;">
+                <button type="submit" class="btn btn-success">Login</button>
+            </div>
+        }
+
+        <!-- Thêm phần đăng nhập bằng Google -->
+        @using Microsoft.Owin.Security
+        @{
+            var loginProviders = Context.GetOwinContext().Authentication.GetExternalAuthenticationTypes();
+            if (loginProviders.Any())
+            {
+                <div style="text-align: center; margin-top: 20px;">
+                    <p>Or log in with</p>
+                    @using (Html.BeginForm("ExternalLogin", "Account", new { ReturnUrl = "" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div id="socialLoginList">
+                            @foreach (AuthenticationDescription p in loginProviders)
+                            {
+                                <button type="submit" class="btn btn-danger" id="@p.AuthenticationType" name="provider" value="@p.AuthenticationType" title="Log in using your @p.Caption account">
+                                    <i class="fab fa-google"></i>
+                                    Google
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+
+    </div>
+</div>
+
+
+
+@section scripts {
+    <script>
+        $('#showPassword').change(function () {
+            var isChecked = $(this).is(':checked');
+            var passwordField = $('#Password');  // Sửa thành 'Password'
+
+            if (isChecked) {
+                passwordField.attr('type', 'text');
+            } else {
+                passwordField.attr('type', 'password');
+            }
+        });
+    </script>
+}

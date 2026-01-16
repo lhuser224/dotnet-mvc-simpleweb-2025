@@ -1,0 +1,79 @@
+﻿@model IEnumerable<FNHouseChoreShop.Models.Order>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.order_id)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.User.Email)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.order_date)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.total_amount)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.status)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.PayType)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.OrderDesc)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Address)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.order_id)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.User.Email)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.order_date)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.total_amount)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.status)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.PayType)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.OrderDesc)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Address.Street),
+            @Html.DisplayFor(modelItem => item.Address.Ward),
+            @Html.DisplayFor(modelItem => item.Address.District),
+            @Html.DisplayFor(modelItem => item.Address.Province)
+        </td>
+        <td>
+            @Html.ActionLink("Edit", "Edit", new { id = item.order_id }) |
+            @Html.ActionLink("Details", "Details", new { id = item.order_id }) |
+            @Html.ActionLink("Delete", "Delete", new { id = item.order_id })
+        </td>
+    </tr>
+}
+
+</table>

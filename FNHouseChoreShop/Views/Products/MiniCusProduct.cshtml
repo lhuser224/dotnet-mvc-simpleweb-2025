@@ -1,0 +1,38 @@
+﻿@model List<FNHouseChoreShop.Models.Product>
+<div class="row gx-1 gx-lg-1 row-cols-2 row-cols-md-3 row-cols-lg-6 justify-content-center">
+    @foreach (var i in Model)
+    {
+        <div class="col mb-lg-4">
+            <div class="card h-100">
+                <!-- Product image-->
+                <img class="card-img-top h-100" src="@i.image_url" alt="@i.name">
+                <!-- Product details-->
+                <div class="card-body p-4">
+                    <div class="text-center">
+                        <h5 class="fw-bolder">@i.name</h5>
+                        @if (i.category_id != null)
+                        {<p class="fw-bolder">Category: @i.Category.category_name</p>}
+                        @if (i.sale > 0)
+                        {
+                            <span class="text-muted text-decoration-line-through">$@i.price</span>
+                        }
+                        <span class="text-success">$@(@i.price * (100 - @i.sale) / 100)</span>
+                    </div>
+                </div>
+                <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                    <div class="text-center">
+                        @Html.ActionLink("Details", "CusProductDetail", new { id = i.product_id }, new { @class = "btn btn-outline-dark mt-auto" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+<div class="mb-lg-4">
+    <div class="h-50"></div>
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="@Url.Action("CusProduct", "Products")" style="font-size: 28px; color: cornflowerblue;">
+            <i class="fas fa-arrow-right"></i> SEE MORE
+        </a>
+    </div>
+</div>
+</div>

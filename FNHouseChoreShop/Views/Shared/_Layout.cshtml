@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <!-- Render CSS Bundles -->
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/jqueryval")
+    <title>@ViewBag.Title - Shop Homepage</title>
+    <!-- Sửa lại đường dẫn favicon -->
+    <link rel="icon" type="image/x-icon" href="~/Shop/assets/favicon.ico" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="~/Shop/css/styles.css" rel="stylesheet" />
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex-grow: 1;
+        }
+
+        footer {
+            background-color: #343a40;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation-->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container px-4 px-lg-5">
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">Home Appliance Store</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Index" ? "active" : "")"
+                           href="@Url.Action("Index", "Home")">Home</a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Shop</a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Home")">All Products</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" href="@Url.Action("CusProduct", "CusProduct", new {sort="newest"})">Popular Items</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("CusProduct", "CusProduct", new {sort="popular"})">New Arrivals</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "About" ? "active" : "")"
+                           href="@Url.Action("About", "Home")">About</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Contact" ? "active" : "")"
+                           href="@Url.Action("Contact", "Home")">Contact</a>
+                    </li>
+                </ul>
+
+                <form class="d-flex mx-auto" action="@Url.Action("Search", "CusProduct")" method="get">
+                    <input class="form-control me-2" type="search" value="@ViewBag.Search" aria-label="Search" name="query" placeholder="Search">
+                    <button class="btn btn-outline-success" type="submit">
+                        <i class="bi bi-search"></i> <!-- Biểu tượng tìm kiếm sử dụng Bootstrap Icons -->
+                    </button>
+                </form>
+
+                <!-- Cart Section -->
+                <div id="cart-button">
+                    @Html.Partial("Cart", Session["Cart"] as List<FNHouseChoreShop.Models.OrderDetail>)
+                </div>
+
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @User.Identity.Name
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li><a class="dropdown-item" href="/admin/home">Dashboard</a></li>
+                                }
+                                <li><a class="dropdown-item" href="@Url.Action("MyAccount", "Home")">My Account</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" href="@Url.Action("Index", "Addresses")">My Addresses</a></li>
+                                <li><a class="dropdown-item" href="@Url.Action("History", "CusOrder")">Purchase History</a></li>
+                                <li><a class="dropdown-item" href="@Url.Action("ChangePassword", "Account")">Change Password</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">Logout</a></li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Account
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                <li><a class="dropdown-item" href="@Url.Action("Register", "Account")">Register</a></li>
+                                <li><a class="dropdown-item" href="@Url.Action("Login", "Account")">Login</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header-->
+    <header class="bg-dark py-3">
+        <div class="container px-4 px-lg-5 my-3">
+            <div class="text-center text-white">
+                <h1 class="display-4 fw-bolder">Shop in Style</h1>
+                <p class="lead fw-normal text-white-50 mb-0">Your Shopping Hub for Everything!</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Body Content-->
+    <div class="container-fluid body-content" style="width: 90%; margin: 5 auto;">
+        @RenderBody()  <!-- Nội dung sẽ được render tại đây -->
+    </div>
+
+    <!-- Footer-->
+    <footer>
+        <p class="m-0">Copyright &copy; Your Website 2023</p>
+    </footer>
+
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core theme JS-->
+    <script src="~/Shop/js/scripts.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

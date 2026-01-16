@@ -1,0 +1,181 @@
+﻿@model FNHouseChoreShop.Identity.Address
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Edit</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h4>Address</h4>
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.Id)
+        @Html.HiddenFor(model => model.UserId)
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Province, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.DropDownList("ProvinceCode", (SelectList)ViewBag.Provinces,
+                       "-- Chọn tỉnh/thành --",
+                       new { @class = "form-control", id = "province" })
+                @Html.HiddenFor(model => model.Province, new { id = "provinceName" })
+                @Html.ValidationMessageFor(model => model.Province, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.District, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <select id="district" name="District" class="form-control">
+                    <option value="@Model.District" selected>@Model.District</option>
+                </select>
+                @Html.ValidationMessageFor(model => model.District, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Ward, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <select id="ward" name="Ward" class="form-control">
+                    <option value="@Model.Ward" selected>@Model.Ward</option>
+                </select>
+                @Html.ValidationMessageFor(model => model.Ward, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Street, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Street, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Street, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Tạo bản đồ ánh xạ mã tỉnh -> tên tỉnh
+            var provinceMap = {};
+            $('#province option').each(function() {
+                if ($(this).val()) {
+                    provinceMap[$(this).val()] = $(this).text();
+                }
+            });
+
+            // Thiết lập giá trị ban đầu cho dropdown tỉnh
+            var currentProvince = '@Model.Province';
+            var provinceCode = '';
+
+            // Tìm mã tỉnh tương ứng với tên tỉnh hiện tại
+            $.each(provinceMap, function(code, name) {
+                if (name === currentProvince) {
+                    provinceCode = code;
+                    $('#province').val(code);
+                    $('#provinceName').val(name);
+                    return false;
+                }
+            });
+
+            // Nếu không tìm thấy mã tỉnh, thử tìm theo value (phòng trường hợp đã lưu mã)
+            if (!provinceCode && currentProvince) {
+                $('#province option').each(function() {
+                    if ($(this).val() === currentProvince) {
+                        provinceCode = currentProvince;
+                        $('#province').val(provinceCode);
+                        $('#provinceName').val(provinceMap[provinceCode] || currentProvince);
+                        return false;
+                    }
+                });
+            }
+
+            // Xử lý khi chọn tỉnh
+            $('#province').change(function() {
+                var provinceCode = $(this).val();
+                var provinceName = provinceMap[provinceCode] || '';
+
+                // Cập nhật hidden field với tên tỉnh
+                $('#provinceName').val(provinceName);
+
+                if (provinceCode) {
+                    $.post('@Url.Action("GetDistricts", "Addresses")',
+                        { provinceCode: provinceCode },
+                        function(districts) {
+                            $('#district').empty()
+                                .append('<option value="">-- Chọn quận/huyện --</option>')
+                                .prop('disabled', false);
+
+                            $.each(districts, function(i, district) {
+                                $('#district').append($('<option>', {
+                                    value: district.text, // Lưu tên quận/huyện
+                                    text: district.text,
+                                    'data-code': district.id // Lưu mã quận/huyện
+                                }));
+                            });
+                        });
+                } else {
+                    $('#district').prop('disabled', true).val('');
+                    $('#ward').prop('disabled', true).val('');
+                }
+            });
+
+            // Xử lý khi chọn quận/huyện
+            $('#district').change(function() {
+                var selectedOption = $(this).find('option:selected');
+                var districtCode = selectedOption.data('code');
+
+                if (districtCode) {
+                    $('#ward').prop('disabled', true)
+                        .html('<option value="">Đang tải...</option>');
+
+                    $.post('@Url.Action("GetWards", "Addresses")',
+                        { districtCode: districtCode },
+                        function(response) {
+                            var wardSelect = $('#ward').empty()
+                                .append('<option value="">-- Chọn phường/xã --</option>');
+
+                            if (response.success) {
+                                $.each(response.data, function(i, ward) {
+                                    wardSelect.append($('<option>', {
+                                        value: ward.text, // Lưu tên phường/xã
+                                        text: ward.text
+                                    }));
+                                });
+                            } else {
+                                console.error(response.error);
+                                wardSelect.append('<option value="">Lỗi khi tải dữ liệu</option>');
+                            }
+
+                            wardSelect.prop('disabled', false);
+                        }, 'json');
+                } else {
+                    $('#ward').prop('disabled', true).val('');
+                }
+            });
+
+            // Xử lý trước khi submit
+            $('form').submit(function() {
+                // Vô hiệu hóa dropdown ProvinceCode để nó không gửi giá trị
+                $('#province').prop('disabled', true);
+                return true;
+            });
+        });
+    </script>
+}

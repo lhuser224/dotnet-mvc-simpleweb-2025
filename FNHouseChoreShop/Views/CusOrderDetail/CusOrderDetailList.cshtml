@@ -1,0 +1,43 @@
+﻿@model IEnumerable<FNHouseChoreShop.Models.OrderDetail>
+
+@{
+    ViewBag.Title = "CusOrderDetailList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>CusOrderDetailList</h2>
+
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.Product.name)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.quantity)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.price)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            <img class="card-img-top " style="width: 100px; height: 100px;" src="@item.Product.image_url" alt="Item">
+            <span class="fw-bold" style="text-align:left; color:orangered; display:block;">@Html.DisplayFor(modelItem => item.Product.name)</span>
+            @Html.DisplayFor(modelItem => item.Product.name)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.quantity)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.price)
+        </td>
+        <td>
+            @Html.ActionLink("Buy Again", "CusProductDetail", "CusProduct", new { id = item.product_id }, null)
+        </td>
+    </tr>
+}
+
+</table>
